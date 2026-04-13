@@ -8,3 +8,5 @@ test-ledger
 
 .env
 docs
+
+node_modules/
