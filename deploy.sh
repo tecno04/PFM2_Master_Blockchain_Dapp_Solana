@@ -247,6 +247,7 @@ print_tool_versions() {
   echo -e "    solana        : ${BOLD}$(solana --version 2>/dev/null || echo 'not found')${NC}"
   echo -e "    solana-keygen : ${BOLD}$(solana-keygen --version 2>/dev/null || echo 'not found')${NC}"
   echo -e "    anchor        : ${BOLD}$(anchor --version 2>/dev/null || echo 'not found')${NC}"
+  echo -e "    node          : ${BOLD}$(node --version 2>/dev/null || echo 'not found')${NC}"
   echo ""
 }
 
@@ -322,6 +323,101 @@ check_toolchain() {
 
 info "Checking required CLI tools…"
 check_toolchain
+echo ""
+
+# ─────────────────────────────────────────────────────────────────────────────
+# NODE.JS CHECK
+# Required for the post-deploy initialization step (runs an Anchor JS script).
+# If missing, offers to install Node.js 24 LTS via the official installer.
+# ─────────────────────────────────────────────────────────────────────────────
+check_nodejs() {
+  if command -v node >/dev/null 2>&1; then
+    local node_version
+    node_version="$(node --version 2>/dev/null)"
+    success "Node.js is installed: ${BOLD}${node_version}${NC}"
+    return 0
+  fi
+
+  warn "Node.js is NOT installed."
+  warn "It is required for the post-deploy program initialization step."
+  echo ""
+
+  case "$OS_TYPE" in
+    macos)
+      echo -e "  ${YELLOW}Install Node.js 24 LTS via the official installer:${NC}"
+      echo -e "    ${BOLD}curl -fsSL https://fnm.vercel.app/install | bash && fnm install 24${NC}"
+      echo ""
+      read -r -p "  Install Node.js 24 LTS now? [y/N] " _CONFIRM
+      echo ""
+      if [[ "$_CONFIRM" =~ ^[Yy]$ ]]; then
+        info "Installing fnm (Fast Node Manager)…"
+        curl -fsSL https://fnm.vercel.app/install | bash \
+          || die "fnm installation failed."
+
+        # Load fnm into current shell
+        export PATH="${HOME}/.local/share/fnm:${PATH}"
+        eval "$(fnm env 2>/dev/null)" || true
+
+        info "Installing Node.js 24 LTS…"
+        fnm install 24 || die "Node.js installation failed."
+        fnm use 24     || die "Failed to activate Node.js 24."
+
+        success "Node.js $(node --version) installed successfully."
+      else
+        die "Cannot continue without Node.js. Install it manually and re-run."
+      fi
+      ;;
+    linux-deb|wsl-deb)
+      echo -e "  ${YELLOW}Install Node.js 24 LTS via NodeSource:${NC}"
+      echo -e "    ${BOLD}curl -fsSL https://deb.nodesource.com/setup_24.x | sudo -E bash -${NC}"
+      echo -e "    ${BOLD}sudo apt-get install -y nodejs${NC}"
+      echo ""
+      read -r -p "  Install Node.js 24 LTS now? [y/N] " _CONFIRM
+      echo ""
+      if [[ "$_CONFIRM" =~ ^[Yy]$ ]]; then
+        info "Adding NodeSource repository and installing Node.js 24 LTS…"
+        curl -fsSL https://deb.nodesource.com/setup_24.x | sudo -E bash - \
+          && sudo apt-get install -y nodejs \
+          || die "Node.js installation failed."
+        success "Node.js $(node --version) installed successfully."
+      else
+        die "Cannot continue without Node.js. Install it manually and re-run."
+      fi
+      ;;
+    linux-rpm|wsl-rpm)
+      local pkg_manager
+      command -v dnf >/dev/null 2>&1 && pkg_manager="dnf" || pkg_manager="yum"
+      echo -e "  ${YELLOW}Install Node.js 24 LTS via NodeSource:${NC}"
+      echo -e "    ${BOLD}curl -fsSL https://rpm.nodesource.com/setup_24.x | sudo bash -${NC}"
+      echo -e "    ${BOLD}sudo ${pkg_manager} install -y nodejs${NC}"
+      echo ""
+      read -r -p "  Install Node.js 24 LTS now? [y/N] " _CONFIRM
+      echo ""
+      if [[ "$_CONFIRM" =~ ^[Yy]$ ]]; then
+        info "Adding NodeSource repository and installing Node.js 24 LTS…"
+        curl -fsSL https://rpm.nodesource.com/setup_24.x | sudo bash - \
+          && sudo "$pkg_manager" install -y nodejs \
+          || die "Node.js installation failed."
+        success "Node.js $(node --version) installed successfully."
+      else
+        die "Cannot continue without Node.js. Install it manually and re-run."
+      fi
+      ;;
+    gitbash)
+      error "Automatic Node.js installation is not supported on Git Bash."
+      error "Download Node.js 24 LTS from https://nodejs.org and install it manually."
+      die "Cannot continue without Node.js."
+      ;;
+    *)
+      error "Cannot auto-install Node.js for your OS."
+      error "Install Node.js 24 LTS manually from https://nodejs.org and re-run."
+      die "Cannot continue without Node.js."
+      ;;
+  esac
+}
+
+info "Checking Node.js…"
+check_nodejs
 echo ""
 
 # ── Defaults ─────────────────────────────────────────────────────────────────
@@ -457,3 +553,53 @@ NO_DNA=1 anchor deploy \
   --program-name     "$PROGRAM" \
   && success "Deployment successful to ${BOLD}${CLUSTER_LABEL}${NC}." \
   || die "anchor deploy failed. Check the output above."
+
+# ── Initialize program ───────────────────────────────────────────────────────
+echo ""
+info "Initializing program with admin wallet ${BOLD}${PUBKEY}${NC}…"
+
+PROGRAM_ID=$(solana-keygen pubkey "target/deploy/${PROGRAM}-keypair.json" 2>/dev/null) \
+  || die "Could not read program ID from target/deploy/${PROGRAM}-keypair.json"
+
+info "Program ID: ${BOLD}${PROGRAM_ID}${NC}"
+
+ANCHOR_WALLET="$WALLET_EXPANDED" ANCHOR_PROVIDER_URL="$RPC_URL" \
+node -e "
+const anchor = require('@coral-xyz/anchor');
+const { PublicKey } = anchor.web3;
+const fs = require('fs');
+
+(async () => {
+  const provider = anchor.AnchorProvider.env();
+  anchor.setProvider(provider);
+
+  const idl = JSON.parse(fs.readFileSync('target/idl/${PROGRAM}.json', 'utf-8'));
+  const program = new anchor.Program(idl, provider);
+
+  // Derive the programData PDA: seeds = [programId], owner = BPFLoaderUpgradeable
+  const BPF_LOADER_UPGRADEABLE = new PublicKey('BPFLoaderUpgradeab1e11111111111111111111111');
+  const [programDataPda] = PublicKey.findProgramAddressSync(
+    [program.programId.toBuffer()],
+    BPF_LOADER_UPGRADEABLE
+  );
+
+  try {
+    const tx = await program.methods.initialize()
+      .accounts({
+        authority: provider.wallet.publicKey,
+        programData: programDataPda,
+      })
+      .rpc();
+    console.log('Initialize tx: ' + tx);
+  } catch (err) {
+    // If already initialized, the PDA account already exists — not a fatal error
+    if (err.message && err.message.includes('already in use')) {
+      console.log('Program already initialized — skipping.');
+    } else {
+      throw err;
+    }
+  }
+})();
+" \
+  && success "Program initialized with admin wallet ${BOLD}${PUBKEY}${NC}." \
+  || die "Program initialization failed. Check the output above."
