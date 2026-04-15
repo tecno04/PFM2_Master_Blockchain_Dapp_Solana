@@ -1,0 +1,15 @@
+export const queryKeys = {
+  config: ['config'] as const,
+  actor: (wallet: string) => ['actor', wallet] as const,
+  actors: (filters?: { role?: string; status?: string }) => ['actors', filters] as const,
+  shipment: (id: number) => ['shipment', id] as const,
+  shipments: (filters?: Record<string, unknown>) => ['shipments', filters] as const,
+  product: (id: number) => ['product', id] as const,
+  products: () => ['products'] as const,
+  traceRecords: (shipmentId: number) => ['traceRecords', shipmentId] as const,
+  checkpoints: (shipmentId: number) => ['checkpoints', shipmentId] as const,
+  incidents: (shipmentId: number) => ['incidents', shipmentId] as const,
+  geoLocations: (shipmentId: number) => ['geoLocations', shipmentId] as const,
+  solBalance: (wallet: string) => ['solBalance', wallet] as const,
+  notifications: (wallet: string) => ['notifications', wallet] as const,
+};

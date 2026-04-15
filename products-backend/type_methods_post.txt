@@ -1,0 +1,32 @@
+  Single (POST /products):
+  {
+    "productId": 1,
+    "name": "Producto A",
+    "price": 100,
+    "description": "...",
+    "quantity": 10,
+    "sku": 1001,
+    "purchaseDate": 1704067200,
+    "isIot": false,
+    "wallet": "USER_WALLET_PUBKEY",
+    "adminWallet": "ADMIN_WALLET_PUBKEY"
+  }
+
+  Bulk (POST /products/bulk):
+  {
+    "adminWallet": "ADMIN_WALLET_PUBKEY",
+    "products": [
+      {
+        "productId": 1,
+        "name": "Producto A",
+        "wallet": "USER_WALLET_PUBKEY",
+        ...
+      },
+      {
+        "productId": 2,
+        "name": "Producto B",
+        "wallet": "USER_WALLET_PUBKEY",
+        ...
+      }
+    ]
+  }

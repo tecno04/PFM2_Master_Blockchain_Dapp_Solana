@@ -1,0 +1,2553 @@
+{
+  "address": "6dVYDdA9ouzTsHTbXW8cbYGF9MRq684SZtUpne9hR2sU",
+  "metadata": {
+    "name": "trazability_sol",
+    "version": "0.1.0",
+    "spec": "0.1.0",
+    "description": "Created with Anchor"
+  },
+  "instructions": [
+    {
+      "name": "approve_role",
+      "discriminator": [
+        224,
+        230,
+        48,
+        224,
+        93,
+        237,
+        152,
+        75
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "signer": true
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "actor",
+          "writable": true
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "cancel_shipment",
+      "discriminator": [
+        218,
+        193,
+        79,
+        176,
+        231,
+        134,
+        184,
+        74
+      ],
+      "accounts": [
+        {
+          "name": "actor_signer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "actor",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  97,
+                  99,
+                  116,
+                  111,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "actor_signer"
+              }
+            ]
+          }
+        },
+        {
+          "name": "shipment",
+          "writable": true
+        },
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "trace_record",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  116,
+                  114,
+                  97,
+                  99,
+                  101
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "shipment.id",
+                "account": "Shipment"
+              },
+              {
+                "kind": "account",
+                "path": "config.trace_count",
+                "account": "ProgramConfig"
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "confirm_delivery",
+      "discriminator": [
+        11,
+        109,
+        227,
+        53,
+        179,
+        190,
+        88,
+        155
+      ],
+      "accounts": [
+        {
+          "name": "carrier_signer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "actor",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  97,
+                  99,
+                  116,
+                  111,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "carrier_signer"
+              }
+            ]
+          }
+        },
+        {
+          "name": "shipment",
+          "writable": true
+        },
+        {
+          "name": "product",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  114,
+                  111,
+                  100,
+                  117,
+                  99,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "shipment.product_id",
+                "account": "Shipment"
+              }
+            ]
+          }
+        },
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "trace_record",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  116,
+                  114,
+                  97,
+                  99,
+                  101
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "shipment.id",
+                "account": "Shipment"
+              },
+              {
+                "kind": "account",
+                "path": "config.trace_count",
+                "account": "ProgramConfig"
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "create_shipment",
+      "discriminator": [
+        67,
+        64,
+        17,
+        114,
+        30,
+        143,
+        249,
+        247
+      ],
+      "accounts": [
+        {
+          "name": "sender_signer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "sender_actor",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  97,
+                  99,
+                  116,
+                  111,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "sender_signer"
+              }
+            ]
+          }
+        },
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "product"
+        },
+        {
+          "name": "shipment",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  104,
+                  105,
+                  112,
+                  109,
+                  101,
+                  110,
+                  116
+                ]
+              },
+              {
+                "kind": "arg",
+                "path": "shipment_id"
+              }
+            ]
+          }
+        },
+        {
+          "name": "trace_record",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  116,
+                  114,
+                  97,
+                  99,
+                  101
+                ]
+              },
+              {
+                "kind": "arg",
+                "path": "shipment_id"
+              },
+              {
+                "kind": "account",
+                "path": "config.trace_count",
+                "account": "ProgramConfig"
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "shipment_id",
+          "type": "u64"
+        },
+        {
+          "name": "recipient",
+          "type": "pubkey"
+        },
+        {
+          "name": "carrier",
+          "type": "pubkey"
+        },
+        {
+          "name": "origin",
+          "type": "string"
+        },
+        {
+          "name": "destination",
+          "type": "string"
+        },
+        {
+          "name": "requires_cold_chain",
+          "type": "bool"
+        }
+      ]
+    },
+    {
+      "name": "initialize",
+      "discriminator": [
+        175,
+        175,
+        109,
+        31,
+        13,
+        152,
+        155,
+        237
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "program_data"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "re_request_role",
+      "discriminator": [
+        101,
+        103,
+        202,
+        73,
+        126,
+        248,
+        207,
+        98
+      ],
+      "accounts": [
+        {
+          "name": "user",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "actor",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  97,
+                  99,
+                  116,
+                  111,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "user"
+              }
+            ]
+          }
+        }
+      ],
+      "args": [
+        {
+          "name": "first_name",
+          "type": "string"
+        },
+        {
+          "name": "last_name",
+          "type": "string"
+        },
+        {
+          "name": "cuit",
+          "type": "string"
+        },
+        {
+          "name": "address",
+          "type": "string"
+        },
+        {
+          "name": "phone",
+          "type": "string"
+        },
+        {
+          "name": "role",
+          "type": {
+            "defined": {
+              "name": "ActorRole"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "record_checkpoint",
+      "discriminator": [
+        247,
+        156,
+        153,
+        92,
+        52,
+        154,
+        167,
+        219
+      ],
+      "accounts": [
+        {
+          "name": "actor_signer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "actor",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  97,
+                  99,
+                  116,
+                  111,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "actor_signer"
+              }
+            ]
+          }
+        },
+        {
+          "name": "shipment",
+          "writable": true
+        },
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "checkpoint",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  104,
+                  101,
+                  99,
+                  107,
+                  112,
+                  111,
+                  105,
+                  110,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "shipment.id",
+                "account": "Shipment"
+              },
+              {
+                "kind": "arg",
+                "path": "checkpoint_id"
+              }
+            ]
+          }
+        },
+        {
+          "name": "product",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  114,
+                  111,
+                  100,
+                  117,
+                  99,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "shipment.product_id",
+                "account": "Shipment"
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "checkpoint_id",
+          "type": "u64"
+        },
+        {
+          "name": "location",
+          "type": "string"
+        },
+        {
+          "name": "checkpoint_type",
+          "type": {
+            "defined": {
+              "name": "CheckpointType"
+            }
+          }
+        },
+        {
+          "name": "metadata",
+          "type": "string"
+        },
+        {
+          "name": "temperature",
+          "type": "i16"
+        },
+        {
+          "name": "humidity",
+          "type": "u8"
+        }
+      ]
+    },
+    {
+      "name": "record_geo_location",
+      "discriminator": [
+        69,
+        138,
+        253,
+        82,
+        187,
+        113,
+        184,
+        12
+      ],
+      "accounts": [
+        {
+          "name": "actor_signer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "actor",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  97,
+                  99,
+                  116,
+                  111,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "actor_signer"
+              }
+            ]
+          }
+        },
+        {
+          "name": "shipment"
+        },
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "geo_location",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  103,
+                  101,
+                  111
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "shipment.id",
+                "account": "Shipment"
+              },
+              {
+                "kind": "account",
+                "path": "config.geo_count",
+                "account": "ProgramConfig"
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "latitude",
+          "type": "i64"
+        },
+        {
+          "name": "longitude",
+          "type": "i64"
+        }
+      ]
+    },
+    {
+      "name": "register_product",
+      "discriminator": [
+        224,
+        97,
+        195,
+        220,
+        124,
+        218,
+        78,
+        43
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "product",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  114,
+                  111,
+                  100,
+                  117,
+                  99,
+                  116
+                ]
+              },
+              {
+                "kind": "arg",
+                "path": "product_id"
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "product_id",
+          "type": "u64"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "price",
+          "type": "u64"
+        },
+        {
+          "name": "description",
+          "type": "string"
+        },
+        {
+          "name": "quantity",
+          "type": "u32"
+        },
+        {
+          "name": "sku",
+          "type": "u16"
+        },
+        {
+          "name": "purchase_date",
+          "type": "i64"
+        },
+        {
+          "name": "is_iot",
+          "type": "bool"
+        },
+        {
+          "name": "wallet",
+          "type": "pubkey"
+        }
+      ]
+    },
+    {
+      "name": "reject_role",
+      "discriminator": [
+        31,
+        246,
+        243,
+        158,
+        83,
+        3,
+        238,
+        59
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "signer": true
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "actor",
+          "writable": true
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "report_incident",
+      "discriminator": [
+        126,
+        5,
+        154,
+        89,
+        39,
+        235,
+        130,
+        56
+      ],
+      "accounts": [
+        {
+          "name": "actor_signer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "actor",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  97,
+                  99,
+                  116,
+                  111,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "actor_signer"
+              }
+            ]
+          }
+        },
+        {
+          "name": "shipment",
+          "writable": true
+        },
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "incident",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  105,
+                  110,
+                  99,
+                  105,
+                  100,
+                  101,
+                  110,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "shipment.id",
+                "account": "Shipment"
+              },
+              {
+                "kind": "arg",
+                "path": "incident_id"
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "incident_id",
+          "type": "u64"
+        },
+        {
+          "name": "incident_type",
+          "type": {
+            "defined": {
+              "name": "IncidentType"
+            }
+          }
+        },
+        {
+          "name": "description",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "name": "request_role",
+      "discriminator": [
+        93,
+        225,
+        205,
+        233,
+        42,
+        66,
+        123,
+        138
+      ],
+      "accounts": [
+        {
+          "name": "user",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "actor",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  97,
+                  99,
+                  116,
+                  111,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "user"
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "first_name",
+          "type": "string"
+        },
+        {
+          "name": "last_name",
+          "type": "string"
+        },
+        {
+          "name": "cuit",
+          "type": "string"
+        },
+        {
+          "name": "address",
+          "type": "string"
+        },
+        {
+          "name": "phone",
+          "type": "string"
+        },
+        {
+          "name": "role",
+          "type": {
+            "defined": {
+              "name": "ActorRole"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "resolve_incident",
+      "discriminator": [
+        135,
+        2,
+        35,
+        55,
+        210,
+        7,
+        235,
+        170
+      ],
+      "accounts": [
+        {
+          "name": "actor_signer",
+          "signer": true
+        },
+        {
+          "name": "actor",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  97,
+                  99,
+                  116,
+                  111,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "actor_signer"
+              }
+            ]
+          }
+        },
+        {
+          "name": "incident",
+          "writable": true
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "update_shipment_status",
+      "discriminator": [
+        1,
+        153,
+        158,
+        123,
+        14,
+        134,
+        60,
+        44
+      ],
+      "accounts": [
+        {
+          "name": "actor_signer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "actor",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  97,
+                  99,
+                  116,
+                  111,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "actor_signer"
+              }
+            ]
+          }
+        },
+        {
+          "name": "shipment",
+          "writable": true
+        },
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "product",
+          "docs": [
+            "Only required when new_status == Delivered, otherwise can be the same account as shipment"
+          ],
+          "writable": true,
+          "optional": true
+        },
+        {
+          "name": "trace_record",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  116,
+                  114,
+                  97,
+                  99,
+                  101
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "shipment.id",
+                "account": "Shipment"
+              },
+              {
+                "kind": "account",
+                "path": "config.trace_count",
+                "account": "ProgramConfig"
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "new_status",
+          "type": {
+            "defined": {
+              "name": "ShipmentStatus"
+            }
+          }
+        },
+        {
+          "name": "action",
+          "type": "string"
+        },
+        {
+          "name": "details",
+          "type": "string"
+        }
+      ]
+    }
+  ],
+  "accounts": [
+    {
+      "name": "Actor",
+      "discriminator": [
+        46,
+        77,
+        47,
+        204,
+        204,
+        54,
+        34,
+        88
+      ]
+    },
+    {
+      "name": "Checkpoint",
+      "discriminator": [
+        199,
+        62,
+        186,
+        186,
+        98,
+        119,
+        211,
+        139
+      ]
+    },
+    {
+      "name": "GeoLocation",
+      "discriminator": [
+        182,
+        191,
+        16,
+        136,
+        216,
+        110,
+        34,
+        181
+      ]
+    },
+    {
+      "name": "Incident",
+      "discriminator": [
+        144,
+        81,
+        144,
+        130,
+        200,
+        193,
+        26,
+        111
+      ]
+    },
+    {
+      "name": "Product",
+      "discriminator": [
+        102,
+        76,
+        55,
+        251,
+        38,
+        73,
+        224,
+        229
+      ]
+    },
+    {
+      "name": "ProgramConfig",
+      "discriminator": [
+        196,
+        210,
+        90,
+        231,
+        144,
+        149,
+        140,
+        63
+      ]
+    },
+    {
+      "name": "Shipment",
+      "discriminator": [
+        3,
+        65,
+        195,
+        72,
+        154,
+        63,
+        211,
+        213
+      ]
+    },
+    {
+      "name": "TraceRecord",
+      "discriminator": [
+        247,
+        251,
+        78,
+        236,
+        26,
+        212,
+        168,
+        234
+      ]
+    }
+  ],
+  "events": [
+    {
+      "name": "CheckpointRecorded",
+      "discriminator": [
+        157,
+        192,
+        91,
+        196,
+        149,
+        33,
+        47,
+        247
+      ]
+    },
+    {
+      "name": "DeliveryConfirmed",
+      "discriminator": [
+        225,
+        181,
+        249,
+        139,
+        185,
+        125,
+        219,
+        154
+      ]
+    },
+    {
+      "name": "GeoLocationRecorded",
+      "discriminator": [
+        71,
+        231,
+        79,
+        135,
+        164,
+        14,
+        6,
+        9
+      ]
+    },
+    {
+      "name": "IncidentReported",
+      "discriminator": [
+        105,
+        191,
+        58,
+        193,
+        50,
+        86,
+        61,
+        103
+      ]
+    },
+    {
+      "name": "IncidentResolved",
+      "discriminator": [
+        177,
+        41,
+        241,
+        30,
+        24,
+        232,
+        230,
+        37
+      ]
+    },
+    {
+      "name": "ProductDelivered",
+      "discriminator": [
+        186,
+        173,
+        91,
+        163,
+        189,
+        234,
+        114,
+        131
+      ]
+    },
+    {
+      "name": "ProductRegistered",
+      "discriminator": [
+        116,
+        97,
+        68,
+        213,
+        201,
+        211,
+        170,
+        221
+      ]
+    },
+    {
+      "name": "RoleApproved",
+      "discriminator": [
+        235,
+        185,
+        133,
+        33,
+        189,
+        180,
+        102,
+        12
+      ]
+    },
+    {
+      "name": "RoleRejected",
+      "discriminator": [
+        81,
+        41,
+        96,
+        88,
+        39,
+        133,
+        70,
+        164
+      ]
+    },
+    {
+      "name": "RoleRequested",
+      "discriminator": [
+        72,
+        80,
+        57,
+        141,
+        207,
+        189,
+        195,
+        134
+      ]
+    },
+    {
+      "name": "ShipmentCreated",
+      "discriminator": [
+        208,
+        238,
+        202,
+        187,
+        110,
+        165,
+        208,
+        89
+      ]
+    },
+    {
+      "name": "ShipmentStatusChanged",
+      "discriminator": [
+        158,
+        0,
+        247,
+        163,
+        91,
+        78,
+        5,
+        91
+      ]
+    },
+    {
+      "name": "TempViolationDetected",
+      "discriminator": [
+        114,
+        206,
+        209,
+        227,
+        229,
+        99,
+        143,
+        44
+      ]
+    }
+  ],
+  "errors": [
+    {
+      "code": 6000,
+      "name": "NotUpgradeAuthority",
+      "msg": "Signer is not the program upgrade authority"
+    },
+    {
+      "code": 6001,
+      "name": "RoleNotApproved",
+      "msg": "Actor role has not been approved"
+    },
+    {
+      "code": 6002,
+      "name": "UnauthorizedRole",
+      "msg": "Actor does not have the required role for this action"
+    },
+    {
+      "code": 6003,
+      "name": "InvalidStatusTransition",
+      "msg": "Invalid shipment status transition"
+    },
+    {
+      "code": 6004,
+      "name": "ShipmentFinalized",
+      "msg": "Shipment is in a final state and cannot be modified"
+    },
+    {
+      "code": 6005,
+      "name": "AdminOnly",
+      "msg": "Only the admin can perform this action"
+    },
+    {
+      "code": 6006,
+      "name": "UnauthorizedResolver",
+      "msg": "Only the Hub role can resolve incidents"
+    },
+    {
+      "code": 6007,
+      "name": "StringTooLong",
+      "msg": "String exceeds maximum allowed length"
+    },
+    {
+      "code": 6008,
+      "name": "InvalidTemperature",
+      "msg": "Invalid temperature value"
+    },
+    {
+      "code": 6009,
+      "name": "InvalidHumidity",
+      "msg": "Invalid humidity value (must be 0-100)"
+    },
+    {
+      "code": 6010,
+      "name": "InspectorReadOnly",
+      "msg": "Inspector role is read-only and cannot perform this action"
+    },
+    {
+      "code": 6011,
+      "name": "CannotReRequest",
+      "msg": "Actor status must be Rejected to re-request a role"
+    },
+    {
+      "code": 6012,
+      "name": "DeliveryAttemptFinal",
+      "msg": "Cannot change status from DeliveryAttempt except to Delivered"
+    },
+    {
+      "code": 6013,
+      "name": "CounterOverflow",
+      "msg": "Counter overflow: increment would exceed maximum value"
+    },
+    {
+      "code": 6014,
+      "name": "ProductAlreadyDelivered",
+      "msg": "Product has already been delivered and cannot be used for a new shipment"
+    },
+    {
+      "code": 6015,
+      "name": "ProgramDataDeserializationFailed",
+      "msg": "Failed to deserialize program data account"
+    },
+    {
+      "code": 6016,
+      "name": "NoUpgradeAuthority",
+      "msg": "Program data account has no upgrade authority set"
+    },
+    {
+      "code": 6017,
+      "name": "InvalidProgramData",
+      "msg": "Invalid program data account"
+    }
+  ],
+  "types": [
+    {
+      "name": "Actor",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "wallet",
+            "type": "pubkey"
+          },
+          {
+            "name": "first_name",
+            "type": "string"
+          },
+          {
+            "name": "last_name",
+            "type": "string"
+          },
+          {
+            "name": "cuit",
+            "type": "string"
+          },
+          {
+            "name": "address",
+            "type": "string"
+          },
+          {
+            "name": "phone",
+            "type": "string"
+          },
+          {
+            "name": "role",
+            "type": {
+              "defined": {
+                "name": "ActorRole"
+              }
+            }
+          },
+          {
+            "name": "status",
+            "type": {
+              "defined": {
+                "name": "ActorStatus"
+              }
+            }
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ActorRole",
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "Sender"
+          },
+          {
+            "name": "Carrier"
+          },
+          {
+            "name": "Hub"
+          },
+          {
+            "name": "Recipient"
+          },
+          {
+            "name": "Inspector"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ActorStatus",
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "Pending"
+          },
+          {
+            "name": "Approved"
+          },
+          {
+            "name": "Rejected"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Checkpoint",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "id",
+            "type": "u64"
+          },
+          {
+            "name": "shipment_id",
+            "type": "u64"
+          },
+          {
+            "name": "actor",
+            "type": "pubkey"
+          },
+          {
+            "name": "location",
+            "type": "string"
+          },
+          {
+            "name": "checkpoint_type",
+            "type": {
+              "defined": {
+                "name": "CheckpointType"
+              }
+            }
+          },
+          {
+            "name": "timestamp",
+            "type": "i64"
+          },
+          {
+            "name": "metadata",
+            "type": "string"
+          },
+          {
+            "name": "temperature",
+            "type": "i16"
+          },
+          {
+            "name": "humidity",
+            "type": "u8"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "CheckpointRecorded",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "checkpoint_id",
+            "type": "u64"
+          },
+          {
+            "name": "shipment_id",
+            "type": "u64"
+          },
+          {
+            "name": "checkpoint_type",
+            "type": "u8"
+          },
+          {
+            "name": "actor",
+            "type": "pubkey"
+          },
+          {
+            "name": "action",
+            "type": "string"
+          },
+          {
+            "name": "timestamp",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "CheckpointType",
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "Pickup"
+          },
+          {
+            "name": "HubIn"
+          },
+          {
+            "name": "HubOut"
+          },
+          {
+            "name": "Transit"
+          },
+          {
+            "name": "DeliveryAttempt"
+          },
+          {
+            "name": "Delivered"
+          },
+          {
+            "name": "SensorData"
+          }
+        ]
+      }
+    },
+    {
+      "name": "DeliveryConfirmed",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "shipment_id",
+            "type": "u64"
+          },
+          {
+            "name": "recipient",
+            "type": "pubkey"
+          },
+          {
+            "name": "action",
+            "type": "string"
+          },
+          {
+            "name": "timestamp",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "GeoLocation",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "id",
+            "type": "u64"
+          },
+          {
+            "name": "shipment_id",
+            "type": "u64"
+          },
+          {
+            "name": "latitude",
+            "type": "i64"
+          },
+          {
+            "name": "longitude",
+            "type": "i64"
+          },
+          {
+            "name": "timestamp",
+            "type": "i64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "GeoLocationRecorded",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "geo_id",
+            "type": "u64"
+          },
+          {
+            "name": "shipment_id",
+            "type": "u64"
+          },
+          {
+            "name": "latitude",
+            "type": "i64"
+          },
+          {
+            "name": "longitude",
+            "type": "i64"
+          },
+          {
+            "name": "action",
+            "type": "string"
+          },
+          {
+            "name": "timestamp",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Incident",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "id",
+            "type": "u64"
+          },
+          {
+            "name": "shipment_id",
+            "type": "u64"
+          },
+          {
+            "name": "incident_type",
+            "type": {
+              "defined": {
+                "name": "IncidentType"
+              }
+            }
+          },
+          {
+            "name": "reporter",
+            "type": "pubkey"
+          },
+          {
+            "name": "description",
+            "type": "string"
+          },
+          {
+            "name": "timestamp",
+            "type": "i64"
+          },
+          {
+            "name": "resolved",
+            "type": "bool"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "IncidentReported",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "incident_id",
+            "type": "u64"
+          },
+          {
+            "name": "shipment_id",
+            "type": "u64"
+          },
+          {
+            "name": "incident_type",
+            "type": "u8"
+          },
+          {
+            "name": "reporter",
+            "type": "pubkey"
+          },
+          {
+            "name": "action",
+            "type": "string"
+          },
+          {
+            "name": "timestamp",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "IncidentResolved",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "incident_id",
+            "type": "u64"
+          },
+          {
+            "name": "shipment_id",
+            "type": "u64"
+          },
+          {
+            "name": "resolver",
+            "type": "pubkey"
+          },
+          {
+            "name": "action",
+            "type": "string"
+          },
+          {
+            "name": "timestamp",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "IncidentType",
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "Delay"
+          },
+          {
+            "name": "Damage"
+          },
+          {
+            "name": "Lost"
+          },
+          {
+            "name": "TempViolation"
+          },
+          {
+            "name": "Unauthorized"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Product",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "id",
+            "type": "u64"
+          },
+          {
+            "name": "name",
+            "type": "string"
+          },
+          {
+            "name": "price",
+            "type": "u64"
+          },
+          {
+            "name": "description",
+            "type": "string"
+          },
+          {
+            "name": "quantity",
+            "type": "u32"
+          },
+          {
+            "name": "sku",
+            "type": "u16"
+          },
+          {
+            "name": "purchase_date",
+            "type": "i64"
+          },
+          {
+            "name": "is_iot",
+            "type": "bool"
+          },
+          {
+            "name": "is_delivered",
+            "type": "bool"
+          },
+          {
+            "name": "wallet",
+            "type": "pubkey"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ProductDelivered",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "product_id",
+            "type": "u64"
+          },
+          {
+            "name": "shipment_id",
+            "type": "u64"
+          },
+          {
+            "name": "action",
+            "type": "string"
+          },
+          {
+            "name": "timestamp",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ProductRegistered",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "product_id",
+            "type": "u64"
+          },
+          {
+            "name": "name",
+            "type": "string"
+          },
+          {
+            "name": "action",
+            "type": "string"
+          },
+          {
+            "name": "timestamp",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ProgramConfig",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "authority",
+            "type": "pubkey"
+          },
+          {
+            "name": "shipment_count",
+            "type": "u64"
+          },
+          {
+            "name": "checkpoint_count",
+            "type": "u64"
+          },
+          {
+            "name": "incident_count",
+            "type": "u64"
+          },
+          {
+            "name": "product_count",
+            "type": "u64"
+          },
+          {
+            "name": "trace_count",
+            "type": "u64"
+          },
+          {
+            "name": "geo_count",
+            "type": "u64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "RoleApproved",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "wallet",
+            "type": "pubkey"
+          },
+          {
+            "name": "role",
+            "type": "u8"
+          },
+          {
+            "name": "action",
+            "type": "string"
+          },
+          {
+            "name": "timestamp",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "RoleRejected",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "wallet",
+            "type": "pubkey"
+          },
+          {
+            "name": "role",
+            "type": "u8"
+          },
+          {
+            "name": "action",
+            "type": "string"
+          },
+          {
+            "name": "timestamp",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "RoleRequested",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "wallet",
+            "type": "pubkey"
+          },
+          {
+            "name": "role",
+            "type": "u8"
+          },
+          {
+            "name": "action",
+            "type": "string"
+          },
+          {
+            "name": "timestamp",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Shipment",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "id",
+            "type": "u64"
+          },
+          {
+            "name": "sender",
+            "type": "pubkey"
+          },
+          {
+            "name": "recipient",
+            "type": "pubkey"
+          },
+          {
+            "name": "carrier",
+            "type": "pubkey"
+          },
+          {
+            "name": "product_id",
+            "type": "u64"
+          },
+          {
+            "name": "origin",
+            "type": "string"
+          },
+          {
+            "name": "destination",
+            "type": "string"
+          },
+          {
+            "name": "date_created",
+            "type": "i64"
+          },
+          {
+            "name": "date_delivered",
+            "type": "i64"
+          },
+          {
+            "name": "status",
+            "type": {
+              "defined": {
+                "name": "ShipmentStatus"
+              }
+            }
+          },
+          {
+            "name": "checkpoint_count",
+            "type": "u32"
+          },
+          {
+            "name": "incident_count",
+            "type": "u32"
+          },
+          {
+            "name": "requires_cold_chain",
+            "type": "bool"
+          },
+          {
+            "name": "last_updated",
+            "type": "i64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ShipmentCreated",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "shipment_id",
+            "type": "u64"
+          },
+          {
+            "name": "sender",
+            "type": "pubkey"
+          },
+          {
+            "name": "product_id",
+            "type": "u64"
+          },
+          {
+            "name": "action",
+            "type": "string"
+          },
+          {
+            "name": "timestamp",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ShipmentStatus",
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "Created"
+          },
+          {
+            "name": "InTransit"
+          },
+          {
+            "name": "HubIn"
+          },
+          {
+            "name": "Pending"
+          },
+          {
+            "name": "HubOut"
+          },
+          {
+            "name": "DeliveryAttempt"
+          },
+          {
+            "name": "Delivered"
+          },
+          {
+            "name": "Returned"
+          },
+          {
+            "name": "Cancelled"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ShipmentStatusChanged",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "shipment_id",
+            "type": "u64"
+          },
+          {
+            "name": "previous_status",
+            "type": "u8"
+          },
+          {
+            "name": "new_status",
+            "type": "u8"
+          },
+          {
+            "name": "actor",
+            "type": "pubkey"
+          },
+          {
+            "name": "action",
+            "type": "string"
+          },
+          {
+            "name": "timestamp",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "TempViolationDetected",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "shipment_id",
+            "type": "u64"
+          },
+          {
+            "name": "temperature",
+            "type": "i16"
+          },
+          {
+            "name": "checkpoint_id",
+            "type": "u64"
+          },
+          {
+            "name": "action",
+            "type": "string"
+          },
+          {
+            "name": "timestamp",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "TraceRecord",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "id",
+            "type": "u64"
+          },
+          {
+            "name": "shipment_id",
+            "type": "u64"
+          },
+          {
+            "name": "product_id",
+            "type": "u64"
+          },
+          {
+            "name": "actor",
+            "type": "pubkey"
+          },
+          {
+            "name": "action",
+            "type": "string"
+          },
+          {
+            "name": "previous_status",
+            "type": {
+              "defined": {
+                "name": "ShipmentStatus"
+              }
+            }
+          },
+          {
+            "name": "new_status",
+            "type": {
+              "defined": {
+                "name": "ShipmentStatus"
+              }
+            }
+          },
+          {
+            "name": "timestamp",
+            "type": "i64"
+          },
+          {
+            "name": "details",
+            "type": "string"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    }
+  ]
+}

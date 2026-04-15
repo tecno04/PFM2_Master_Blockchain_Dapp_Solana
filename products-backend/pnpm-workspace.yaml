@@ -1,0 +1,6 @@
+onlyBuiltDependencies:
+  - '@nestjs/core'
+  - bufferutil
+  - msgpackr-extract
+  - unrs-resolver
+  - utf-8-validate
