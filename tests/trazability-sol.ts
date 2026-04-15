@@ -429,13 +429,14 @@ describe("trazability-sol", () => {
   // 4. SHIPMENT CREATION
   // =========================================================================
   describe("4. Shipment Creation", () => {
-    it("approved sender creates a shipment", async () => {
-      // PASS: senderSigner, product | AUTO: senderActor, config, shipment, traceRecord, systemProgram
+    it("approved sender creates a shipment (with hub and carrier)", async () => {
+      // PASS: senderSigner, product | AUTO: senderActor, hubActor, carrierActor, config, shipment, traceRecord, systemProgram
       await program.methods
         .createShipment(
           new anchor.BN(1),
           recipientKp.publicKey,
           carrierKp.publicKey,
+          hubKp.publicKey,
           "Miami Port Authority",
           "Hospital Central Buenos Aires",
           true
@@ -450,7 +451,10 @@ describe("trazability-sol", () => {
       const shipment = await program.account.shipment.fetch(shipmentPda(1));
       expect(Number(shipment.id)).to.equal(1);
       expect(shipment.sender.toBase58()).to.equal(senderKp.publicKey.toBase58());
+      expect(shipment.hub.toBase58()).to.equal(hubKp.publicKey.toBase58());
+      expect(shipment.carrier.toBase58()).to.equal(carrierKp.publicKey.toBase58());
       expect(JSON.stringify(shipment.status)).to.equal(JSON.stringify({ created: {} }));
+      expect(JSON.stringify(shipment.lastActorRole)).to.equal(JSON.stringify({ sender: {} }));
       expect(Number(shipment.productId)).to.equal(1);
       expect(shipment.origin).to.equal("Miami Port Authority");
       expect(shipment.requiresColdChain).to.equal(true);
@@ -469,6 +473,7 @@ describe("trazability-sol", () => {
             new anchor.BN(shipmentId),
             recipientKp.publicKey,
             carrierKp.publicKey,
+            hubKp.publicKey,
             "Origin",
             "Destination",
             false
@@ -502,6 +507,7 @@ describe("trazability-sol", () => {
             new anchor.BN(shipmentId),
             recipientKp.publicKey,
             carrierKp.publicKey,
+            hubKp.publicKey,
             "Origin",
             "Destination",
             false
@@ -511,6 +517,74 @@ describe("trazability-sol", () => {
             product: productPda(2),
           })
           .signers([unapprovedKp])
+          .rpc(),
+        "RoleNotApproved"
+      );
+    });
+
+    it("cannot create shipment with unapproved hub", async () => {
+      const unapprovedHubKp = Keypair.generate();
+      await airdrop(unapprovedHubKp.publicKey);
+
+      await program.methods
+        .requestRole("Hub", "Pending", "30-00000002-2", "Hub Dir", "3333", { hub: {} })
+        .accounts({ user: unapprovedHubKp.publicKey })
+        .signers([unapprovedHubKp])
+        .rpc();
+
+      const config = await program.account.programConfig.fetch(configPda);
+      const shipmentId = Number(config.shipmentCount);
+
+      await expectError(
+        program.methods
+          .createShipment(
+            new anchor.BN(shipmentId),
+            recipientKp.publicKey,
+            carrierKp.publicKey,
+            unapprovedHubKp.publicKey,
+            "Origin",
+            "Destination",
+            false
+          )
+          .accounts({
+            senderSigner: senderKp.publicKey,
+            product: productPda(2),
+          })
+          .signers([senderKp])
+          .rpc(),
+        "RoleNotApproved"
+      );
+    });
+
+    it("cannot create shipment with unapproved carrier", async () => {
+      const unapprovedCarrierKp = Keypair.generate();
+      await airdrop(unapprovedCarrierKp.publicKey);
+
+      await program.methods
+        .requestRole("Carrier", "Pending", "20-00000003-3", "Carrier Dir", "4444", { carrier: {} })
+        .accounts({ user: unapprovedCarrierKp.publicKey })
+        .signers([unapprovedCarrierKp])
+        .rpc();
+
+      const config = await program.account.programConfig.fetch(configPda);
+      const shipmentId = Number(config.shipmentCount);
+
+      await expectError(
+        program.methods
+          .createShipment(
+            new anchor.BN(shipmentId),
+            recipientKp.publicKey,
+            unapprovedCarrierKp.publicKey,
+            hubKp.publicKey,
+            "Origin",
+            "Destination",
+            false
+          )
+          .accounts({
+            senderSigner: senderKp.publicKey,
+            product: productPda(2),
+          })
+          .signers([senderKp])
           .rpc(),
         "RoleNotApproved"
       );
@@ -527,20 +601,37 @@ describe("trazability-sol", () => {
   describe("5. Status Transitions - Full Flow", () => {
     const shipId = 1;
 
-    it("carrier sets InTransit", async () => {
+    it("carrier cannot act before hub (sequence validation)", async () => {
+      // Shipment was just created with last_actor_role=Sender — carrier is blocked
+      await expectError(
+        program.methods
+          .updateShipmentStatus({ inTransit: {} }, "status_changed", "Carrier tries before hub")
+          .accounts({
+            actorSigner: carrierKp.publicKey,
+            shipment: shipmentPda(shipId),
+            product: null,
+          })
+          .signers([carrierKp])
+          .rpc(),
+        "InvalidActorSequence"
+      );
+    });
+
+    it("hub sets InTransit (first action after creation)", async () => {
       // PASS: actorSigner, shipment, product | AUTO: actor, config, traceRecord, systemProgram
       await program.methods
-        .updateShipmentStatus({ inTransit: {} }, "status_changed", "Carrier picked up shipment")
+        .updateShipmentStatus({ inTransit: {} }, "status_changed", "Hub dispatched shipment")
         .accounts({
-          actorSigner: carrierKp.publicKey,
+          actorSigner: hubKp.publicKey,
           shipment: shipmentPda(shipId),
           product: null,
         })
-        .signers([carrierKp])
+        .signers([hubKp])
         .rpc();
 
       const shipment = await program.account.shipment.fetch(shipmentPda(shipId));
       expect(JSON.stringify(shipment.status)).to.equal(JSON.stringify({ inTransit: {} }));
+      expect(JSON.stringify(shipment.lastActorRole)).to.equal(JSON.stringify({ hub: {} }));
     });
 
     it("hub sets HubIn", async () => {
@@ -657,7 +748,7 @@ describe("trazability-sol", () => {
       );
     });
 
-    it("invalid transition fails (Created -> Delivered)", async () => {
+    it("invalid transition fails (InTransit -> Delivered skipping steps)", async () => {
       const config = await program.account.programConfig.fetch(configPda);
       const shipmentId = Number(config.shipmentCount);
 
@@ -666,6 +757,7 @@ describe("trazability-sol", () => {
           new anchor.BN(shipmentId),
           recipientKp.publicKey,
           carrierKp.publicKey,
+          hubKp.publicKey,
           "Origin B",
           "Destination B",
           false
@@ -677,6 +769,18 @@ describe("trazability-sol", () => {
         .signers([senderKp])
         .rpc();
 
+      // Hub moves first so carrier can act
+      await program.methods
+        .updateShipmentStatus({ inTransit: {} }, "status_changed", "Hub dispatch")
+        .accounts({
+          actorSigner: hubKp.publicKey,
+          shipment: shipmentPda(shipmentId),
+          product: null,
+        })
+        .signers([hubKp])
+        .rpc();
+
+      // Carrier tries Delivered from InTransit (skipping DeliveryAttempt)
       await expectError(
         program.methods
           .updateShipmentStatus({ delivered: {} }, "test", "skip states")
@@ -692,21 +796,11 @@ describe("trazability-sol", () => {
     });
 
     it("wrong role fails (sender tries HubIn)", async () => {
+      // Use shipment B which is in InTransit from previous test
       const config = await program.account.programConfig.fetch(configPda);
       const shipId = Number(config.shipmentCount) - 1;
 
-      // First move to InTransit with carrier
-      await program.methods
-        .updateShipmentStatus({ inTransit: {} }, "status_changed", "Moving")
-        .accounts({
-          actorSigner: carrierKp.publicKey,
-          shipment: shipmentPda(shipId),
-          product: null,
-        })
-        .signers([carrierKp])
-        .rpc();
-
-      // Sender tries HubIn - should fail
+      // Sender tries HubIn - should fail (sender role not allowed for HubIn)
       await expectError(
         program.methods
           .updateShipmentStatus({ hubIn: {} }, "test", "sender tries hub")
@@ -718,6 +812,39 @@ describe("trazability-sol", () => {
           .signers([senderKp])
           .rpc(),
         "UnauthorizedRole"
+      );
+    });
+
+    it("wrong wallet fails identity check (different carrier tries to act)", async () => {
+      // Register and approve a second carrier
+      const carrier2Kp = Keypair.generate();
+      await airdrop(carrier2Kp.publicKey);
+      await program.methods
+        .requestRole("Otro", "Carrier", "20-77777777-7", "Otra Dir", "7777", { carrier: {} })
+        .accounts({ user: carrier2Kp.publicKey })
+        .signers([carrier2Kp])
+        .rpc();
+      await program.methods
+        .approveRole()
+        .accounts({ authority: admin.publicKey, actor: actorPda(carrier2Kp.publicKey) })
+        .rpc();
+
+      // carrier2 is approved as carrier but NOT assigned to shipment B
+      const config = await program.account.programConfig.fetch(configPda);
+      const shipId = Number(config.shipmentCount) - 1; // shipment B (InTransit, last=Hub)
+
+      // carrier role CAN do DeliveryAttempt, but only the ASSIGNED carrier can
+      await expectError(
+        program.methods
+          .updateShipmentStatus({ deliveryAttempt: {} }, "test", "wrong carrier")
+          .accounts({
+            actorSigner: carrier2Kp.publicKey,
+            shipment: shipmentPda(shipId),
+            product: null,
+          })
+          .signers([carrier2Kp])
+          .rpc(),
+        "UnauthorizedActorForShipment"
       );
     });
 
@@ -749,6 +876,7 @@ describe("trazability-sol", () => {
             new anchor.BN(shipmentId),
             recipientKp.publicKey,
             carrierKp.publicKey,
+            hubKp.publicKey,
             "Origin",
             "Destination",
             false
@@ -788,16 +916,16 @@ describe("trazability-sol", () => {
       cancelShipId = Number(config.shipmentCount);
 
       await program.methods
-        .createShipment(new anchor.BN(cancelShipId), recipientKp.publicKey, carrierKp.publicKey, "Cancel Origin", "Cancel Dest", false)
+        .createShipment(new anchor.BN(cancelShipId), recipientKp.publicKey, carrierKp.publicKey, hubKp.publicKey, "Cancel Origin", "Cancel Dest", false)
         .accounts({ senderSigner: senderKp.publicKey, product: productPda(4) })
         .signers([senderKp])
         .rpc();
 
-      // Move to InTransit
+      // Move to InTransit via hub (hub must act before carrier)
       await program.methods
         .updateShipmentStatus({ inTransit: {} }, "status_changed", "Moving")
-        .accounts({ actorSigner: carrierKp.publicKey, shipment: shipmentPda(cancelShipId), product: null })
-        .signers([carrierKp])
+        .accounts({ actorSigner: hubKp.publicKey, shipment: shipmentPda(cancelShipId), product: null })
+        .signers([hubKp])
         .rpc();
 
       // Create shipment for return test
@@ -805,16 +933,16 @@ describe("trazability-sol", () => {
       returnShipId = Number(config.shipmentCount);
 
       await program.methods
-        .createShipment(new anchor.BN(returnShipId), recipientKp.publicKey, carrierKp.publicKey, "Return Origin", "Return Dest", false)
+        .createShipment(new anchor.BN(returnShipId), recipientKp.publicKey, carrierKp.publicKey, hubKp.publicKey, "Return Origin", "Return Dest", false)
         .accounts({ senderSigner: senderKp.publicKey, product: productPda(5) })
         .signers([senderKp])
         .rpc();
 
-      // Move to InTransit
+      // Move to InTransit via hub
       await program.methods
         .updateShipmentStatus({ inTransit: {} }, "status_changed", "Moving")
-        .accounts({ actorSigner: carrierKp.publicKey, shipment: shipmentPda(returnShipId), product: null })
-        .signers([carrierKp])
+        .accounts({ actorSigner: hubKp.publicKey, shipment: shipmentPda(returnShipId), product: null })
+        .signers([hubKp])
         .rpc();
     });
 
@@ -857,15 +985,16 @@ describe("trazability-sol", () => {
       const daShipId = Number(config.shipmentCount);
 
       await program.methods
-        .createShipment(new anchor.BN(daShipId), recipientKp.publicKey, carrierKp.publicKey, "DA Origin", "DA Dest", false)
+        .createShipment(new anchor.BN(daShipId), recipientKp.publicKey, carrierKp.publicKey, hubKp.publicKey, "DA Origin", "DA Dest", false)
         .accounts({ senderSigner: senderKp.publicKey, product: productPda(6) })
         .signers([senderKp])
         .rpc();
 
+      // Hub acts first, then carrier can proceed
       await program.methods
-        .updateShipmentStatus({ inTransit: {} }, "status_changed", "Moving")
-        .accounts({ actorSigner: carrierKp.publicKey, shipment: shipmentPda(daShipId), product: null })
-        .signers([carrierKp])
+        .updateShipmentStatus({ inTransit: {} }, "status_changed", "Hub dispatch")
+        .accounts({ actorSigner: hubKp.publicKey, shipment: shipmentPda(daShipId), product: null })
+        .signers([hubKp])
         .rpc();
 
       await program.methods
@@ -901,6 +1030,7 @@ describe("trazability-sol", () => {
       let shipment = await program.account.shipment.fetch(shipmentPda(returnShipId));
       expect(JSON.stringify(shipment.status)).to.equal(JSON.stringify({ returned: {} }));
 
+      // After Returned (last=Recipient), carrier is not blocked (only blocked when last=Sender)
       await program.methods
         .updateShipmentStatus({ inTransit: {} }, "status_changed", "Back in transit")
         .accounts({
@@ -936,15 +1066,15 @@ describe("trazability-sol", () => {
       cpShipId = Number(config2.shipmentCount);
 
       await program.methods
-        .createShipment(new anchor.BN(cpShipId), recipientKp.publicKey, carrierKp.publicKey, "CP Origin", "CP Dest", false)
+        .createShipment(new anchor.BN(cpShipId), recipientKp.publicKey, carrierKp.publicKey, hubKp.publicKey, "CP Origin", "CP Dest", false)
         .accounts({ senderSigner: senderKp.publicKey, product: productPda(7) })
         .signers([senderKp])
         .rpc();
 
       await program.methods
         .updateShipmentStatus({ inTransit: {} }, "status_changed", "Moving for CP test")
-        .accounts({ actorSigner: carrierKp.publicKey, shipment: shipmentPda(cpShipId), product: null })
-        .signers([carrierKp])
+        .accounts({ actorSigner: hubKp.publicKey, shipment: shipmentPda(cpShipId), product: null })
+        .signers([hubKp])
         .rpc();
     });
 
@@ -1033,15 +1163,15 @@ describe("trazability-sol", () => {
       const coldShipId = Number(config.shipmentCount);
 
       await program.methods
-        .createShipment(new anchor.BN(coldShipId), recipientKp.publicKey, carrierKp.publicKey, "Cold Origin", "Cold Dest", true)
+        .createShipment(new anchor.BN(coldShipId), recipientKp.publicKey, carrierKp.publicKey, hubKp.publicKey, "Cold Origin", "Cold Dest", true)
         .accounts({ senderSigner: senderKp.publicKey, product: productPda(8) })
         .signers([senderKp])
         .rpc();
 
       await program.methods
         .updateShipmentStatus({ inTransit: {} }, "status_changed", "Moving cold cargo")
-        .accounts({ actorSigner: carrierKp.publicKey, shipment: shipmentPda(coldShipId), product: null })
-        .signers([carrierKp])
+        .accounts({ actorSigner: hubKp.publicKey, shipment: shipmentPda(coldShipId), product: null })
+        .signers([hubKp])
         .rpc();
 
       const shipment = await program.account.shipment.fetch(shipmentPda(coldShipId));
@@ -1085,15 +1215,15 @@ describe("trazability-sol", () => {
       incShipId = Number(config.shipmentCount);
 
       await program.methods
-        .createShipment(new anchor.BN(incShipId), recipientKp.publicKey, carrierKp.publicKey, "Inc Origin", "Inc Dest", false)
+        .createShipment(new anchor.BN(incShipId), recipientKp.publicKey, carrierKp.publicKey, hubKp.publicKey, "Inc Origin", "Inc Dest", false)
         .accounts({ senderSigner: senderKp.publicKey, product: productPda(9) })
         .signers([senderKp])
         .rpc();
 
       await program.methods
         .updateShipmentStatus({ inTransit: {} }, "status_changed", "Moving for incident test")
-        .accounts({ actorSigner: carrierKp.publicKey, shipment: shipmentPda(incShipId), product: null })
-        .signers([carrierKp])
+        .accounts({ actorSigner: hubKp.publicKey, shipment: shipmentPda(incShipId), product: null })
+        .signers([hubKp])
         .rpc();
     });
 
@@ -1222,20 +1352,21 @@ describe("trazability-sol", () => {
       geoShipId = Number(config.shipmentCount);
 
       await program.methods
-        .createShipment(new anchor.BN(geoShipId), recipientKp.publicKey, carrierKp.publicKey, "Geo Origin", "Geo Dest", false)
+        .createShipment(new anchor.BN(geoShipId), recipientKp.publicKey, carrierKp.publicKey, hubKp.publicKey, "Geo Origin", "Geo Dest", false)
         .accounts({ senderSigner: senderKp.publicKey, product: productPda(10) })
         .signers([senderKp])
         .rpc();
 
       await program.methods
         .updateShipmentStatus({ inTransit: {} }, "status_changed", "Moving for geo test")
-        .accounts({ actorSigner: carrierKp.publicKey, shipment: shipmentPda(geoShipId), product: null })
-        .signers([carrierKp])
+        .accounts({ actorSigner: hubKp.publicKey, shipment: shipmentPda(geoShipId), product: null })
+        .signers([hubKp])
         .rpc();
     });
 
-    it("records geo location for a shipment", async () => {
+    it("records geo location with actor and actor_role fields", async () => {
       // PASS: actorSigner, shipment | AUTO: actor, config, geoLocation, systemProgram
+      // hub set InTransit (last=Hub), so carrier can now act
       await program.methods
         .recordGeoLocation(
           new anchor.BN(-34603722),
@@ -1249,11 +1380,34 @@ describe("trazability-sol", () => {
         .rpc();
 
       const config = await program.account.programConfig.fetch(configPda);
-      const geoId = Number(config.geoCount) - 1; // was incremented after creation
+      const geoId = Number(config.geoCount) - 1;
       const geo = await program.account.geoLocation.fetch(geoPda(geoShipId, geoId));
       expect(Number(geo.latitude)).to.equal(-34603722);
       expect(Number(geo.longitude)).to.equal(-58381592);
       expect(Number(geo.shipmentId)).to.equal(geoShipId);
+      // Verify actor tracking fields
+      expect(geo.actor.toBase58()).to.equal(carrierKp.publicKey.toBase58());
+      expect(JSON.stringify(geo.actorRole)).to.equal(JSON.stringify({ carrier: {} }));
+    });
+
+    it("hub records geo location with hub actor_role", async () => {
+      await program.methods
+        .recordGeoLocation(
+          new anchor.BN(-34615000),
+          new anchor.BN(-58400000)
+        )
+        .accounts({
+          actorSigner: hubKp.publicKey,
+          shipment: shipmentPda(geoShipId),
+        })
+        .signers([hubKp])
+        .rpc();
+
+      const config = await program.account.programConfig.fetch(configPda);
+      const geoId = Number(config.geoCount) - 1;
+      const geo = await program.account.geoLocation.fetch(geoPda(geoShipId, geoId));
+      expect(geo.actor.toBase58()).to.equal(hubKp.publicKey.toBase58());
+      expect(JSON.stringify(geo.actorRole)).to.equal(JSON.stringify({ hub: {} }));
     });
 
     it("inspector cannot record geo location", async () => {
