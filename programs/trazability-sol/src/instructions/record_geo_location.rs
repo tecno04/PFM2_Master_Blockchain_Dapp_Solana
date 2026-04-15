@@ -50,12 +50,17 @@ pub fn handler(
     let clock = Clock::get()?;
     let geo_id = ctx.accounts.config.geo_count;
 
+    let actor_key = ctx.accounts.actor_signer.key();
+    let actor_role = ctx.accounts.actor.role;
+
     let geo = &mut ctx.accounts.geo_location;
     geo.id = geo_id;
     geo.shipment_id = ctx.accounts.shipment.id;
     geo.latitude = latitude;
     geo.longitude = longitude;
     geo.timestamp = clock.unix_timestamp;
+    geo.actor = actor_key;
+    geo.actor_role = actor_role;
     geo.bump = ctx.bumps.geo_location;
 
     let config = &mut ctx.accounts.config;

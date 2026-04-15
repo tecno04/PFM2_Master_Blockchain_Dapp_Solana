@@ -70,6 +70,9 @@ pub fn handler(ctx: Context<CancelShipment>) -> Result<()> {
     let shipment = &mut ctx.accounts.shipment;
     shipment.status = ShipmentStatus::Cancelled;
     shipment.last_updated = clock.unix_timestamp;
+    if !is_admin {
+        shipment.last_actor_role = ActorRole::Recipient;
+    }
 
     // Create trace record
     let trace = &mut ctx.accounts.trace_record;

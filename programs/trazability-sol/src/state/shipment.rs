@@ -1,4 +1,5 @@
 use anchor_lang::prelude::*;
+use crate::state::ActorRole;
 
 #[derive(AnchorSerialize, AnchorDeserialize, Clone, Copy, PartialEq, Eq, InitSpace, Debug)]
 pub enum ShipmentStatus {
@@ -55,6 +56,7 @@ pub struct Shipment {
     pub sender: Pubkey,
     pub recipient: Pubkey,
     pub carrier: Pubkey,
+    pub hub: Pubkey,
     pub product_id: u64,
     #[max_len(100)]
     pub origin: String,
@@ -67,5 +69,6 @@ pub struct Shipment {
     pub incident_count: u32,
     pub requires_cold_chain: bool,
     pub last_updated: i64,
+    pub last_actor_role: ActorRole,
     pub bump: u8,
 }

@@ -7,7 +7,7 @@ use crate::state::{
 };
 
 #[derive(Accounts)]
-#[instruction(shipment_id: u64)]
+#[instruction(shipment_id: u64, recipient: Pubkey, carrier: Pubkey, hub: Pubkey)]
 pub struct CreateShipment<'info> {
     #[account(mut)]
     pub sender_signer: Signer<'info>,
@@ -19,6 +19,22 @@ pub struct CreateShipment<'info> {
         constraint = sender_actor.role == ActorRole::Sender @ TrazabilityError::UnauthorizedRole,
     )]
     pub sender_actor: Account<'info, Actor>,
+
+    #[account(
+        seeds = [b"actor", hub.as_ref()],
+        bump = hub_actor.bump,
+        constraint = hub_actor.role == ActorRole::Hub @ TrazabilityError::UnauthorizedRole,
+        constraint = hub_actor.status == ActorStatus::Approved @ TrazabilityError::RoleNotApproved,
+    )]
+    pub hub_actor: Account<'info, Actor>,
+
+    #[account(
+        seeds = [b"actor", carrier.as_ref()],
+        bump = carrier_actor.bump,
+        constraint = carrier_actor.role == ActorRole::Carrier @ TrazabilityError::UnauthorizedRole,
+        constraint = carrier_actor.status == ActorStatus::Approved @ TrazabilityError::RoleNotApproved,
+    )]
+    pub carrier_actor: Account<'info, Actor>,
 
     #[account(
         mut,
@@ -58,6 +74,7 @@ pub fn handler(
     shipment_id: u64,
     recipient: Pubkey,
     carrier: Pubkey,
+    hub: Pubkey,
     origin: String,
     destination: String,
     requires_cold_chain: bool,
@@ -80,6 +97,7 @@ pub fn handler(
     shipment.sender = ctx.accounts.sender_signer.key();
     shipment.recipient = recipient;
     shipment.carrier = carrier;
+    shipment.hub = hub;
     shipment.product_id = product_id;
     shipment.origin = origin;
     shipment.destination = destination;
@@ -90,6 +108,7 @@ pub fn handler(
     shipment.incident_count = 1;
     shipment.requires_cold_chain = requires_cold_chain;
     shipment.last_updated = clock.unix_timestamp;
+    shipment.last_actor_role = ActorRole::Sender;
     shipment.bump = ctx.bumps.shipment;
 
     // Create trace record

@@ -70,6 +70,30 @@ fn validate_role_for_status(role: &ActorRole, new_status: &ShipmentStatus) -> Re
     Ok(())
 }
 
+fn validate_identity(actor_key: &Pubkey, actor_role: &ActorRole, shipment: &Shipment) -> Result<()> {
+    let authorized = match actor_role {
+        ActorRole::Sender => *actor_key == shipment.sender,
+        ActorRole::Carrier => *actor_key == shipment.carrier,
+        ActorRole::Hub => *actor_key == shipment.hub,
+        ActorRole::Recipient => *actor_key == shipment.recipient,
+        // Inspector and Admin skip identity check (Admin bypasses role check anyway)
+        _ => true,
+    };
+    require!(authorized, TrazabilityError::UnauthorizedActorForShipment);
+    Ok(())
+}
+
+fn validate_sequence(actor_role: &ActorRole, shipment: &Shipment) -> Result<()> {
+    // Carrier cannot act if last actor was Sender (must go through hub first)
+    if *actor_role == ActorRole::Carrier {
+        require!(
+            shipment.last_actor_role != ActorRole::Sender,
+            TrazabilityError::InvalidActorSequence
+        );
+    }
+    Ok(())
+}
+
 pub fn handler(
     ctx: Context<UpdateShipmentStatus>,
     new_status: ShipmentStatus,
@@ -81,6 +105,7 @@ pub fn handler(
 
     let actor = &ctx.accounts.actor;
     let shipment = &ctx.accounts.shipment;
+    let is_admin = ctx.accounts.actor_signer.key() == ctx.accounts.config.authority;
 
     // Inspector cannot change status
     require!(
@@ -88,9 +113,15 @@ pub fn handler(
         TrazabilityError::InspectorReadOnly
     );
 
-    // Admin bypasses role check but still validates transition
-    if ctx.accounts.actor_signer.key() != ctx.accounts.config.authority {
+    if !is_admin {
+        // Validate role is allowed for this status transition
         validate_role_for_status(&actor.role, &new_status)?;
+
+        // Validate signer is the assigned actor for this shipment
+        validate_identity(&ctx.accounts.actor_signer.key(), &actor.role, shipment)?;
+
+        // Validate actor sequence: sender -> hub -> carrier
+        validate_sequence(&actor.role, shipment)?;
     }
 
     // Validate status transition
@@ -101,11 +132,13 @@ pub fn handler(
     );
 
     let clock = Clock::get()?;
+    let actor_role = actor.role;
 
     // Update shipment
     let shipment = &mut ctx.accounts.shipment;
     shipment.status = new_status;
     shipment.last_updated = clock.unix_timestamp;
+    shipment.last_actor_role = actor_role;
 
     // If delivered, set date and mark product
     if new_status == ShipmentStatus::Delivered {

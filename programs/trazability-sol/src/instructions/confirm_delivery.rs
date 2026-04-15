@@ -64,6 +64,7 @@ pub fn handler(ctx: Context<ConfirmDelivery>) -> Result<()> {
     shipment.status = ShipmentStatus::Delivered;
     shipment.date_delivered = clock.unix_timestamp;
     shipment.last_updated = clock.unix_timestamp;
+    shipment.last_actor_role = ActorRole::Carrier;
 
     // Mark product as delivered
     let product = &mut ctx.accounts.product;
