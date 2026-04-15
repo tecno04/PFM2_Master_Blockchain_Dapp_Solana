@@ -7,6 +7,7 @@ import { useActorRole } from '../../hooks/useActorRole';
 import { useNetworkValidation } from '../../hooks/useNetworkValidation';
 import { useUIStore } from '../../stores/useUIStore';
 import NotificationsDropdown from './NotificationsDropdown';
+import Logo from './Logo';
 
 export default function Navbar() {
   const { publicKey } = useWallet();
@@ -36,9 +37,7 @@ export default function Navbar() {
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
           <div className="flex items-center gap-4">
-            <Link to="/" className="font-bold text-lg bg-linear-to-rrom-red-400 via-yellow-300 to-green-400 bg-clip-text text-transparent">
-              TraceLog
-            </Link>
+            <Logo />
             {publicKey && isOperational && isApproved && (
               <Link
                 to="/dashboard"
