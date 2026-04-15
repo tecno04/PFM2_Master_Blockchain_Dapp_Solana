@@ -55,4 +55,10 @@ pub enum TrazabilityError {
 
     #[msg("Invalid program data account")]
     InvalidProgramData,
+
+    #[msg("Solo el hub/carrier/sender/recipient asignado puede modificar este envio")]
+    UnauthorizedActorForShipment,
+
+    #[msg("La accion viola la secuencia esperada: sender -> hub -> carrier")]
+    InvalidActorSequence,
 }
