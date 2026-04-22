@@ -752,4 +752,7 @@ npm run build               # production build
 
 ## License
 
-MIT
+Custom Non-Commercial License
+Copyright (c) 2026 Mauro Lentini
+Permission is granted to use, copy, modify, and distribute this software for non-commercial purposes only.
+Commercial use of this software is strictly prohibited without explicit written permission from the author.
